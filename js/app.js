@@ -275,12 +275,23 @@ function showCard(c, why) {
     body = `<div class="flash-hint muted">Responda de cabeça (ou em voz alta) e depois confira.</div><button class="primary" id="reveal" onclick="reveal()">Mostrar resposta <kbd>espaço</kbd></button>`;
   }
   const tag = c.f === "mc" ? "Múltipla escolha" : c.f === "vf" ? "Verdadeiro ou falso?" : "Dado puro — responda de memória";
-  $app.innerHTML = header(`<span class="sess">${session.count} feitos · ${session.ok} ✓</span>`) + `<main class="wrap narrow">
+  $app.innerHTML = header(`<span class="sess">${session.count} feitos · ${session.ok} ✓</span>`) + `<main class="wrap study"><div class="qcol">
     <div class="card qcard">${meta}<p class="qtype">${tag}</p><h2 class="q">${esc(c.q)}</h2>${body}
     ${c.f !== "fl" ? `<label class="chute"><input type="checkbox" id="chute" onchange="session_chute(this.checked)"> estou chutando</label>` : ""}
     <div id="fb"></div></div>
-    <div class="foot"><button class="ghost sm" onclick="go('home')">← Início</button></div></main>`;
+    <div class="foot"><button class="ghost sm" onclick="go('home')">← Início</button></div></div>
+    <aside class="scol" id="scol"><div class="slide-wait"><span>📑</span><p>O slide correspondente aparece aqui<br>assim que você responder.</p></div></aside></main>`;
 }
+function paintSlide(c, k) {
+  session.slideIdx = k; const n = c.s[k], tot = c.s.length;
+  document.getElementById("scol").innerHTML = `<div class="slide-panel">
+    <div class="slide-head"><b>${esc(MODS[c.m].nome)}</b><span>slide ${n}${tot > 1 ? ` · ${k + 1} de ${tot}` : ""}</span></div>
+    <img src="${slideUrl(c.m, n)}" alt="slide ${n}" onclick="openSlide('${c.m}',${n})" title="Clique para ampliar">
+    <div class="slide-nav">${tot > 1 ? `<button class="ghost sm" onclick="slideStep(-1)" ${k ? "" : "disabled"}>← anterior</button>` : "<span></span>"}
+    <button class="ghost sm" onclick="openSlide('${c.m}',${n})">⤢ tela cheia</button>
+    ${tot > 1 ? `<button class="ghost sm" onclick="slideStep(1)" ${k < tot - 1 ? "" : "disabled"}>próximo →</button>` : "<span></span>"}</div></div>`;
+}
+window.slideStep = d => { const c = session.current; const k = Math.max(0, Math.min(c.s.length - 1, session.slideIdx + d)); paintSlide(c, k); };
 window.session_chute = v => { if (session) session.chute = v; };
 window.answer = function (i) {
   if (!session || session.answered) return; const c = session.current; session.answered = true;
@@ -311,8 +322,8 @@ function finish(ok, chute, isFlash) {
     <p class="verdict">${verdict}</p>${correct}
     ${c.e ? `<div class="exp"><h4>Entenda</h4><p>${esc(c.e)}</p></div>` : ""}
     ${c.p ? `<div class="trap"><h4>Pegadinha clássica</h4><p>${esc(c.p)}</p></div>` : ""}
-    <div class="slides"><h4>No material — ${esc(MODS[c.m].nome)}</h4><div class="thumbs">${c.s.map(n => `<figure onclick="openSlide('${c.m}',${n})"><img loading="lazy" src="${slideUrl(c.m, n)}" alt="slide ${n}"><figcaption>slide ${n}</figcaption></figure>`).join("")}</div></div>
     <button class="primary" id="nextb" onclick="nextCard_()">Próximo <kbd>Enter</kbd></button></div>`;
+  paintSlide(c, 0);
   document.querySelector(".chute") && (document.querySelector(".chute").style.display = "none");
   document.getElementById("nextb").focus({ preventScroll: true });
   document.getElementById("fb").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -322,7 +333,7 @@ window.nextCard_ = () => { if (session && session.sim) return; nextCard(); windo
 document.addEventListener("keydown", e => {
   if (!session || session.sim || e.target.tagName === "INPUT") return;
   const c = session.current; if (!c) return; const k = e.key.toLowerCase();
-  if (session.answered) { if (k === "enter") { e.preventDefault(); nextCard_(); } return; }
+  if (session.answered) { if (k === "enter") { e.preventDefault(); nextCard_(); } else if (k === "arrowright") slideStep(1); else if (k === "arrowleft") slideStep(-1); return; }
   if (c.f === "mc") { const i = "abcde".indexOf(k) >= 0 ? "abcde".indexOf(k) : "12345".indexOf(k); if (i >= 0 && i < session.opts.length) answer(i); }
   else if (c.f === "vf") { if (k === "v") answer(1); if (k === "f") answer(0); }
   else { if (k === " " && !session.revealed) { e.preventDefault(); reveal(); } else if (session.revealed && "123".includes(k)) selfGrade(+k - 1); }
