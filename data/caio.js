@@ -1,0 +1,105 @@
+// ============ ESTUDO DIRIGIDO — "O QUE CAIU" (slides marcados pelo Caio) ============
+// Slides em que o Caio escreveu "caiu" ou circulou o conteúdo, nos PDFs que ele mandou.
+window.CAIO = {
+  ssvv: [5, 8, 18, 21, 22, 33, 34, 36, 37, 38, 45, 46, 47, 49, 51, 52, 59],
+  med:  [5, 9, 14, 15, 17, 20, 21, 23, 24, 28, 29, 30, 31, 32, 38, 48, 49, 51, 52, 53, 54, 56, 57, 58, 59, 60, 61],
+  fer:  [5, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 25, 26, 34, 35, 42, 44, 48, 49, 51, 55, 56, 60, 63, 65, 67, 68, 69, 70]
+};
+// O que ele circulou em cada slide (quando o destaque é específico).
+window.CAIO_NOTA = {
+  "ssvv-5": "Circulou “Dor” na lista dos 5 sinais vitais.",
+  "ssvv-8": "Circulou o título “Dor” — a definição caiu.",
+  "ssvv-18": "Marcou as escalas de intensidade (escala analógica visual).",
+  "ssvv-21": "Circulou a linha do ADULTO: 12–20 irpm.",
+  "ssvv-22": "Circulou EUPNEIA e TAQUIPNEIA.",
+  "ssvv-33": "Circulou a régua inteira de valores de temperatura.",
+  "ssvv-34": "Circulou a pergunta “diferença entre hipertermia e febre”.",
+  "ssvv-36": "Febre contínua × remitente (gráficos e exemplos).",
+  "ssvv-37": "Febre irregular/séptica.",
+  "ssvv-38": "Febre intermitente (terçã/quartã) × recorrente.",
+  "ssvv-45": "Circulou CARÓTIDA e FEMORAL e o critério: choque/parada.",
+  "ssvv-46": "Circulou taquicardia/bradicardia (fisiológica × patológica) e PULSO DURO = hipertensão.",
+  "ssvv-47": "Circulou ADULTO e a OBS: valor normal atual 50–100 bpm.",
+  "ssvv-49": "Circulou normosfigmia, bradisfigmia e taquisfigmia (com os números).",
+  "ssvv-51": "Circulou DC = FC × VS.",
+  "ssvv-52": "Circulou a definição de débito cardíaco.",
+  "ssvv-59": "Circulou a tabela de classificação da hipertensão.",
+  "med-5": "Conceitos: fármaco, remédio, medicamento, droga e placebo.",
+  "med-9": "Referência × genérico × similar.",
+  "med-14": "Todos os efeitos: terapêutico, colateral, adverso, alérgico, tóxico.",
+  "med-15": "Farmacocinética × farmacodinâmica.",
+  "med-17": "Metabolismo (biotransformação).",
+  "med-20": "Curva de intensidade e duração do efeito (janela terapêutica).",
+  "med-21": "Definição de farmacodinâmica; grau de seletividade.",
+  "med-23": "Sinergismo × antagonismo e os exemplos.",
+  "med-24": "Tabela de interações medicamentosas.",
+  "med-28": "Definição de via enteral.",
+  "med-29": "Vantagens e desvantagens da via enteral.",
+  "med-30": "Via oral inteira.",
+  "med-31": "Via sublingual inteira.",
+  "med-32": "Via retal inteira.",
+  "med-38": "Vantagens e desvantagens da via parenteral.",
+  "med-48": "Via SC: volume 0,5–1,5 mL e ângulo 45° ou 90° circulados.",
+  "med-49": "Circulou “fazer antissepsia” na técnica SC.",
+  "med-51": "Hipodermóclise: contraindicações, desvantagens e limite de volume.",
+  "med-52": "Locais de hipodermóclise; circulou anterolateral da coxa (1500 mL/24h).",
+  "med-53": "Via IM inteira.",
+  "med-54": "Técnica IM: antissepsia, bisel lateralizado a 90°, aspirar (exceto imunizações).",
+  "med-56": "Volumes por músculo IM.",
+  "med-57": "Deltoide: até 0,5 mL; potencial de lesão.",
+  "med-58": "Vasto lateral: lactentes e crianças; dividir em 3 e aplicar no terço médio.",
+  "med-59": "Dorsoglúteo: até 5 mL; OMS não recomenda (nervo ciático, artéria glútea superior).",
+  "med-60": "Ventroglúteo: até 5 mL, local mais seguro, técnica de Hochstetter.",
+  "med-61": "Via IV inteira.",
+  "fer-5": "Conceito de ferida.",
+  "fer-10": "Causa: intrínseca × extrínseca.",
+  "fer-11": "Ferida aberta × fechada.",
+  "fer-12": "Ferida incisa.",
+  "fer-13": "Ferida perfurante.",
+  "fer-14": "Contusa × laceração.",
+  "fer-15": "Abrasão/escoriação.",
+  "fer-16": "Tipos de exsudato.",
+  "fer-17": "Limpa, potencialmente contaminada, contaminada, infectada.",
+  "fer-18": "Biofilme.",
+  "fer-20": "Fase inflamatória (ordem: vasoconstrição, coagulação, vasodilatação, células de defesa).",
+  "fer-22": "Proliferação e maturação.",
+  "fer-25": "Circulou o tecido de granulação.",
+  "fer-26": "1ª, 2ª e 3ª intenção.",
+  "fer-34": "Evisceração.",
+  "fer-35": "Quelóide × cicatriz hipertrófica.",
+  "fer-42": "Definição de lesão por pressão.",
+  "fer-44": "Capilares com e sem excesso de pressão.",
+  "fer-48": "LPP estágios I e II.",
+  "fer-49": "LPP estágios III e IV.",
+  "fer-51": "Prevenção: mudança de decúbito a cada 2 h.",
+  "fer-55": "TIMERS (circulou o T — tecidos inviáveis).",
+  "fer-56": "Circulou EPÍBOLE.",
+  "fer-60": "Soro fisiológico, PHMB e clorexidina.",
+  "fer-63": "Desbridamento autolítico, mecânico e enzimático.",
+  "fer-65": "Biofilme: regenera em até 2 h, maturidade em 48–72 h.",
+  "fer-67": "Circulou o HIDROGEL.",
+  "fer-68": "Alginato de cálcio × carvão ativado.",
+  "fer-69": "Circulou PAPAÍNA e SULFADIAZINA DE PRATA.",
+  "fer-70": "Creme barreira, película protetora e AGE."
+};
+
+// ---------- cards novos para detalhes que o Caio marcou e ainda não tinham card ----------
+mc('med','Efeitos e farmacologia','No gráfico de intensidade e duração do efeito, a JANELA TERAPÊUTICA é:',
+ ['A faixa entre a concentração mínima para a resposta desejada e a concentração que causa resposta adversa','O tempo entre a administração e o início do efeito','O ponto mais alto da curva','O tempo total em que o fármaco fica no sangue'],
+ 'Na curva: período de defasagem (até o início do efeito), efeito de pico (ponto mais alto), duração da ação (tempo acima da CEM desejada). CEM = concentração efetiva mínima: uma para a resposta desejada e outra para a resposta adversa. Entre as duas fica a janela terapêutica.','Período de defasagem ≠ janela terapêutica.',[20]);
+mc('med','Efeitos e farmacologia','No gráfico da monitoria, o tempo entre a administração e o INÍCIO do efeito chama-se:',
+ ['Período de defasagem','Janela terapêutica','Duração da ação','Efeito de pico'],'Depois vem o início do efeito, o efeito de pico e a duração da ação.','',[20]);
+mc('med','Efeitos e farmacologia','“Duração da ação” no gráfico corresponde ao tempo em que a concentração do fármaco fica:',
+ ['Acima da CEM para a resposta desejada','Acima da CEM para a resposta adversa','No ponto de pico','Abaixo de zero'],'Quando a curva cai abaixo da CEM desejada, o efeito acaba.','',[20]);
+fl('ssvv','Dor','Quais escalas de INTENSIDADE da dor aparecem no slide da monitoria?',
+ 'Escala analógica visual (0–10, de “sem dor” a “pior dor possível”), escala com descrição em palavras (0 sem dor … 5 dor excruciante), escala gráfica (faces), escala verbal (“de 0 a 10, como está sua dor?”) e escala funcional da dor (0–5, conforme a dor impede atividades).','A intensidade é o item avaliado por escalas, além do LICATES.','',[18]);
+mc('ssvv','Dor','Na escala analógica visual (0–10), qual a referência do 0 e do 10?',
+ ['0 = sem dor; 10 = pior dor possível','0 = dor leve; 10 = dor moderada','0 = pior dor; 10 = sem dor','0 = dor excruciante; 10 = dor leve'],'Na escala em palavras vai de 0 (sem dor) a 5 (dor excruciante).','',[18]);
+mc('ssvv','Dor','A escala FUNCIONAL da dor classifica a dor de acordo com:',
+ ['O quanto a dor impede atividades (0 sem dor → 5 impede comunicação verbal)','A expressão facial do paciente','A frequência cardíaca','O tempo de duração'],'1 tolerável e não impede atividades; 2 impede algumas; 3 intolerável mas não impede telefone/TV/leitura; 4 impede também essas; 5 impede a comunicação verbal.','',[18]);
+mc('fer','Lesão por pressão','Por que a pressão excessiva sobre uma proeminência óssea causa lesão?',
+ ['Os capilares entre o osso e a superfície ficam comprimidos, reduzindo o fluxo sanguíneo e o metabolismo celular','Porque aumenta a umidade da pele','Porque estimula a proliferação de fibroblastos','Porque causa vasodilatação excessiva'],'Slide: capilares SEM × COM excesso de pressão entre osso e cama. Qualquer fator que interfira no fluxo sanguíneo influencia a LPP.','',[42,44]);
+mc('fer','Processo cicatricial','Ordem dos eventos da fase INFLAMATÓRIA no slide da monitoria:',
+ ['Vasoconstrição → coagulação → vasodilatação → células de defesa','Vasodilatação → vasoconstrição → coagulação → fibroblastos','Coagulação → angiogênese → vasoconstrição → neutrófilos','Células de defesa → coagulação → vasoconstrição → vasodilatação'],'O Caio numerou essa sequência (1 a 4) no slide.','',[20]);
+mc('med','Via intramuscular (IM)','Na técnica IM, a aspiração antes de injetar é feita:',
+ ['Sempre, exceto em imunizações','Nunca','Só no deltoide','Só em crianças'],'Técnica IM: localizar, antissepsia, estabilizar o músculo, bisel lateralizado a 90°, aspirar (exceto imunizações), injetar lentamente, retirar no mesmo ângulo, algodão com leve pressão.','',[54]);
