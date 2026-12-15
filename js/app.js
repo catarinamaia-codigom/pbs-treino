@@ -5,6 +5,9 @@
 "use strict";
 const CFG = window.CONFIG, MODS = window.MODULOS, CARDS = window.CARDS;
 const BYID = Object.fromEntries(CARDS.map(c => [c.id, c]));
+const CAIO = window.CAIO || {}, CAIO_NOTA = window.CAIO_NOTA || {};
+const isCaioSlide = (m, n) => (CAIO[m] || []).includes(n);
+const isFoco = c => c.s.some(n => isCaioSlide(c.m, n));
 const MODKEYS = Object.keys(MODS);
 const MIN = 60e3, HOUR = 3600e3;
 const INTERVAL = [1 * MIN, 10 * MIN, 1 * HOUR, 6 * HOUR, 20 * HOUR, 48 * HOUR]; // por "caixa"
@@ -116,7 +119,7 @@ function lockedMods() { // módulos que passaram da trava de equilíbrio (só bl
 }
 function pickNext(opts) {
   const now = Date.now(), last = session && session.lastId ? BYID[session.lastId] : null;
-  const pool = CARDS.filter(c => (!opts.mod || c.m === opts.mod) && (!opts.sub || c.t === opts.sub) && c.id !== (session && session.lastId));
+  const pool = CARDS.filter(c => (!opts.mod || c.m === opts.mod) && (!opts.sub || c.t === opts.sub) && (!opts.foco || isFoco(c)) && c.id !== (session && session.lastId));
   const avoidSameSub = arr => { if (!last || arr.length < 2) return arr; const f = arr.filter(c => c.t !== last.t); return f.length ? f : arr; };
   // 1) erros vencidos  2) revisões vencidas
   const due = pool.filter(c => { const s = st(c.id); return s && s.due <= now; });
@@ -141,7 +144,7 @@ function hasNew(pool) { return pool.some(c => !st(c.id)); }
 function pickNew(pool, opts, avoid) {
   const fresh = pool.filter(c => !st(c.id)); if (!fresh.length) return null;
   let mods = [...new Set(fresh.map(c => c.m))];
-  if (!opts.mod) { const lock = lockedMods(); const ok = mods.filter(m => !lock.includes(m)); if (ok.length) mods = ok; }
+  if (!opts.mod && !opts.foco) { const lock = lockedMods(); const ok = mods.filter(m => !lock.includes(m)); if (ok.length) mods = ok; }
   const ms = modStats(); mods.sort((a, b) => ms[a].cov - ms[b].cov);
   const m = mods[0];
   const subs = [...new Set(fresh.filter(c => c.m === m).map(c => c.t))];
@@ -167,9 +170,9 @@ function ring(p, label, sub) {
   const r = 34, c = 2 * Math.PI * r, off = c * (1 - p / 100);
   return `<div class="ring"><svg viewBox="0 0 84 84"><circle cx="42" cy="42" r="${r}" class="ring-bg"/><circle cx="42" cy="42" r="${r}" class="ring-fg" stroke-dasharray="${c}" stroke-dashoffset="${off}"/></svg><div class="ring-txt"><b>${Math.round(p)}%</b><small>${label}</small></div>${sub ? `<p>${sub}</p>` : ""}</div>`;
 }
-function slideUrl(m, n) { return MODS[m].slides + "s-" + String(n).padStart(2, "0") + ".jpg"; }
-window.openSlide = function (m, n) {
-  const lb = document.getElementById("lightbox"); lb.querySelector("img").src = slideUrl(m, n);
+function slideUrl(m, n, caio) { return (caio && isCaioSlide(m, n) ? "slides_caio/" + m + "/" : MODS[m].slides) + "s-" + String(n).padStart(2, "0") + ".jpg"; }
+window.openSlide = function (m, n, caio) {
+  const lb = document.getElementById("lightbox"); lb.querySelector("img").src = slideUrl(m, n, caio);
   lb.querySelector("p").textContent = MODS[m].nome + " — slide " + n + " (toque para fechar)"; lb.classList.remove("hidden");
 };
 function header(extra) {
@@ -209,7 +212,7 @@ window.logout = function () { if (USER) { saveLocal(); pushRemote(true); } try {
 
 // ------------------------------------------------------------------ home
 function vHome() {
-  const g = stats(), ms = modStats(), pl = plan(), lock = lockedMods();
+  const g = stats(), ms = modStats(), pl = plan(), lock = lockedMods(), fc = stats(isFoco);
   const errN = CARDS.filter(c => { const s = st(c.id); return s && s.w > 0 && s.box < DOMINIO; }).length;
   const dueN = CARDS.filter(c => { const s = st(c.id); return s && s.due <= Date.now(); }).length;
   const restante = Math.max(0, pl.meta - pl.feitosHoje);
@@ -237,6 +240,12 @@ function vHome() {
       ${USER.master ? `<button class="ghost master" onclick="go('master')">★ Painel master</button>` : ""}
     </div>
   </section>
+  <section class="card foco-card">
+    <div class="foco-top"><div><h3>🎯 Estudo dirigido — o que caiu</h3>
+      <p class="muted sm">${fc.total} cards ligados aos ${Object.values(CAIO).reduce((a, b) => a + b.length, 0)} slides que o Caio marcou como “caiu”. O que você faz aqui conta no total, mas não muda a fila do estudo guiado.</p></div>
+      <div class="foco-btns"><button class="primary" onclick="go('estudo',{foco:true})">▶ Estudar o que caiu</button><button class="secondary" onclick="go('simulado',{foco:true})">⏱ Simulado do que caiu</button></div></div>
+    <div class="foco-bars">${MODKEYS.map(m => { const x = stats(c => c.m === m && isFoco(c)); return `<div><label>${MODS[m].curto} · visto ${Math.round(x.cov)}% · dominado ${Math.round(x.mas)}%</label>${bar(x.cov, "cov")}${bar(x.mas, "mas")}</div>`; }).join("")}</div>
+  </section>
   <section class="card">
     <h3>Equilíbrio entre módulos</h3>
     ${MODKEYS.map(m => `<div class="modrow"><div class="modname"><b>${MODS[m].nome}</b>${lock.includes(m) ? `<span class="tag lock">travado: avance os outros</span>` : ""}</div>
@@ -248,7 +257,7 @@ function vHome() {
 
 // ------------------------------------------------------------------ estudo (guiado / erros / focado)
 function vEstudo(arg, view) {
-  session = { mode: view === "erros" ? "erros" : "guiado", mod: arg && arg.mod, sub: arg && arg.sub, count: 0, ok: 0, sinceReview: 0, lastId: null };
+  session = { mode: view === "erros" ? "erros" : "guiado", mod: arg && arg.mod, sub: arg && arg.sub, foco: !!(arg && arg.foco), caioView: !!(arg && arg.foco), count: 0, ok: 0, sinceReview: 0, lastId: null };
   nextCard();
 }
 function nextCard() {
@@ -264,7 +273,7 @@ function showCard(c, why) {
   session.current = c; session.answered = false; session.chute = false; session.revealed = false;
   const s = st(c.id), M = MODS[c.m];
   const meta = `<div class="cmeta"><span class="chip" style="--c:${M.cor}">${M.curto}</span><span class="chip ghost">${esc(c.t)}</span>
-    ${c.src ? `<span class="chip src">${esc(c.src)}</span>` : ""}${c.conf ? `<span class="chip conf">zona de conflito</span>` : ""}<span class="why">${esc(why)}${s ? ` · ${s.c}✓ ${s.w}✗` : ""}</span></div>`;
+    ${isFoco(c) ? `<span class="chip caiu">🎯 caiu</span>` : ""}${c.src ? `<span class="chip src">${esc(c.src)}</span>` : ""}${c.conf ? `<span class="chip conf">zona de conflito</span>` : ""}<span class="why">${esc(why)}${s ? ` · ${s.c}✓ ${s.w}✗` : ""}</span></div>`;
   let body = "";
   if (c.f === "mc") {
     session.opts = shuffle(c.o.map((t, i) => ({ t, ok: i === 0 })));
@@ -275,7 +284,7 @@ function showCard(c, why) {
     body = `<div class="flash-hint muted">Responda de cabeça (ou em voz alta) e depois confira.</div><button class="primary" id="reveal" onclick="reveal()">Mostrar resposta <kbd>espaço</kbd></button>`;
   }
   const tag = c.f === "mc" ? "Múltipla escolha" : c.f === "vf" ? "Verdadeiro ou falso?" : "Dado puro — responda de memória";
-  $app.innerHTML = header(`<span class="sess">${session.count} feitos · ${session.ok} ✓</span>`) + `<main class="wrap study"><div class="qcol">
+  $app.innerHTML = header(`${session.foco ? `<span class="tag focotag">🎯 Estudo dirigido: o que caiu</span>` : ""}<span class="sess">${session.count} feitos · ${session.ok} ✓</span>`) + `<main class="wrap study"><div class="qcol">
     <div class="card qcard">${meta}<p class="qtype">${tag}</p><h2 class="q">${esc(c.q)}</h2>${body}
     ${c.f !== "fl" ? `<label class="chute"><input type="checkbox" id="chute" onchange="session_chute(this.checked)"> estou chutando</label>` : ""}
     <div id="fb"></div></div>
@@ -283,14 +292,17 @@ function showCard(c, why) {
     <aside class="scol" id="scol"><div class="slide-wait"><span>📑</span><p>O slide correspondente aparece aqui<br>assim que você responder.</p></div></aside></main>`;
 }
 function paintSlide(c, k) {
-  session.slideIdx = k; const n = c.s[k], tot = c.s.length;
+  session.slideIdx = k; const n = c.s[k], tot = c.s.length, temCaio = isCaioSlide(c.m, n), ver = temCaio && session.caioView;
+  const nota = CAIO_NOTA[c.m + "-" + n];
   document.getElementById("scol").innerHTML = `<div class="slide-panel">
     <div class="slide-head"><b>${esc(MODS[c.m].nome)}</b><span>slide ${n}${tot > 1 ? ` · ${k + 1} de ${tot}` : ""}</span></div>
-    <img src="${slideUrl(c.m, n)}" alt="slide ${n}" onclick="openSlide('${c.m}',${n})" title="Clique para ampliar">
+    ${temCaio ? `<div class="caio-bar"><span>🎯 Este slide caiu na prova</span><div class="seg"><button class="${ver ? "" : "on"}" onclick="caioView(false)">Original</button><button class="${ver ? "on" : ""}" onclick="caioView(true)">Marcado pelo Caio</button></div></div>${nota ? `<p class="caio-nota">${esc(nota)}</p>` : ""}` : ""}
+    <img src="${slideUrl(c.m, n, ver)}" alt="slide ${n}" onclick="openSlide('${c.m}',${n},${ver})" title="Clique para ampliar">
     <div class="slide-nav">${tot > 1 ? `<button class="ghost sm" onclick="slideStep(-1)" ${k ? "" : "disabled"}>← anterior</button>` : "<span></span>"}
-    <button class="ghost sm" onclick="openSlide('${c.m}',${n})">⤢ tela cheia</button>
+    <button class="ghost sm" onclick="openSlide('${c.m}',${n},${ver})">⤢ tela cheia</button>
     ${tot > 1 ? `<button class="ghost sm" onclick="slideStep(1)" ${k < tot - 1 ? "" : "disabled"}>próximo →</button>` : "<span></span>"}</div></div>`;
 }
+window.caioView = v => { session.caioView = v; paintSlide(session.current, session.slideIdx); };
 window.slideStep = d => { const c = session.current; const k = Math.max(0, Math.min(c.s.length - 1, session.slideIdx + d)); paintSlide(c, k); };
 window.session_chute = v => { if (session) session.chute = v; };
 window.answer = function (i) {
@@ -343,12 +355,12 @@ document.addEventListener("keydown", e => {
 function vMapa() {
   const lock = lockedMods();
   $app.innerHTML = header() + `<main class="wrap"><h1 class="pg">Mapa de cobertura</h1>
-  <p class="muted">Cada quadradinho é um card. <span class="sq s0"></span> não visto <span class="sq s1"></span> errado/fraco <span class="sq s2"></span> em revisão <span class="sq s3"></span> dominado. Toque num subtema para treinar só ele (se o módulo não estiver travado).</p>
+  <p class="muted">Cada quadradinho é um card. <span class="sq s0"></span> não visto <span class="sq s1"></span> errado/fraco <span class="sq s2"></span> em revisão <span class="sq s3"></span> dominado <span class="sq s0 f"></span> caiu na prova (Caio). Toque num subtema para treinar só ele (se o módulo não estiver travado).</p>
   ${MODKEYS.map(m => `<section class="card"><h3>${MODS[m].nome} ${lock.includes(m) ? `<span class="tag lock">travado</span>` : ""}</h3>
     ${subtemas(m).map(t => { const cs = CARDS.filter(c => c.m === m && c.t === t), sx = stats(c => c.m === m && c.t === t);
       return `<div class="subrow ${lock.includes(m) ? "locked" : ""}" onclick="${lock.includes(m) ? "alert('Equilíbrio: este módulo está à frente. Avance os outros primeiro.')" : `go('estudo',{mod:'${m}',sub:${esc(JSON.stringify(t)).replace(/"/g, "&quot;")}})`}">
         <div class="subname">${esc(t)} <small>${sx.seen}/${sx.total}</small></div>
-        <div class="squares">${cs.map(c => { const s = st(c.id); const cl = !s ? "s0" : s.box >= DOMINIO ? "s3" : (s.w > 0 && s.box < 2) ? "s1" : "s2"; return `<span class="sq ${cl}" title="${esc(c.q)}"></span>`; }).join("")}</div></div>`; }).join("")}
+        <div class="squares">${cs.map(c => { const s = st(c.id); const cl = !s ? "s0" : s.box >= DOMINIO ? "s3" : (s.w > 0 && s.box < 2) ? "s1" : "s2"; return `<span class="sq ${cl}${isFoco(c) ? " f" : ""}" title="${esc(c.q)}"></span>`; }).join("")}</div></div>`; }).join("")}
   </section>`).join("")}</main>`;
 }
 
@@ -362,10 +374,11 @@ function vConflitos() {
 }
 
 // ------------------------------------------------------------------ simulado
-function vSimulado() {
+function vSimulado(arg) {
+  const foco = !!(arg && arg.foco);
   const qs = [];
   MODKEYS.forEach(m => {
-    const pool = shuffle(CARDS.filter(c => c.m === m && c.f !== "fl"));
+    const pool = shuffle(CARDS.filter(c => c.m === m && c.f !== "fl" && (!foco || isFoco(c))));
     // prioriza questões menos dominadas, mas garante variedade de subtemas
     pool.sort((a, b) => ((st(a.id) || { box: -1 }).box) - ((st(b.id) || { box: -1 }).box));
     const picked = [], usedSub = {};
@@ -374,7 +387,7 @@ function vSimulado() {
     qs.push(...picked);
   });
   const list = shuffle(qs).map(c => ({ c, opts: c.f === "mc" ? shuffle(c.o.map((t, i) => ({ t, ok: i === 0 }))) : [{ t: "Verdadeiro", ok: c.a === true }, { t: "Falso", ok: c.a === false }], pick: null }));
-  session = { sim: true, list, i: 0, end: Date.now() + CFG.SIMULADO_MIN * MIN };
+  session = { sim: true, foco, list, i: 0, end: Date.now() + CFG.SIMULADO_MIN * MIN };
   $app.innerHTML = header(`<span class="timer" id="timer"></span>`) + `<main class="wrap narrow" id="simwrap"></main>`;
   tickSim(); session.timer = setInterval(tickSim, 1000); paintSim();
 }
