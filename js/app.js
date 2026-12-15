@@ -261,7 +261,7 @@ function nextCard() {
   showCard(res.card, res.why);
 }
 function showCard(c, why) {
-  session.current = c; session.answered = false; session.chute = false;
+  session.current = c; session.answered = false; session.chute = false; session.revealed = false;
   const s = st(c.id), M = MODS[c.m];
   const meta = `<div class="cmeta"><span class="chip" style="--c:${M.cor}">${M.curto}</span><span class="chip ghost">${esc(c.t)}</span>
     ${c.src ? `<span class="chip src">${esc(c.src)}</span>` : ""}${c.conf ? `<span class="chip conf">zona de conflito</span>` : ""}<span class="why">${esc(why)}${s ? ` · ${s.c}✓ ${s.w}✗` : ""}</span></div>`;
