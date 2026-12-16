@@ -230,7 +230,7 @@ function vHome() {
       ${bar(pl.meta ? pl.feitosHoje / pl.meta * 100 : 100)}
       <p class="muted sm">${pl.feitosHoje} feitos hoje · meta ${pl.meta} · faltam ${pl.novos} no total · ritmo ≈ ${Math.ceil(pl.ritmo)} novos/hora de estudo</p>
       <p class="muted sm">${MODKEYS.map(m => `${MODS[m].curto}: ${pl.porMod[m]}`).join(" · ")}</p>`}
-      <p class="muted sm">Cards novos até ${new Date(pl.limite).toLocaleString("pt-BR", { weekday: "short", hour: "2-digit", minute: "2-digit" })}; depois disso, só revisão e simulado.</p>
+      <p class="muted sm">Meta calculada até a prova (${new Date(pl.limite).toLocaleString("pt-BR", { weekday: "short", hour: "2-digit", minute: "2-digit" })}). Cards novos liberados o tempo todo.</p>
     </div>
     <div class="card actions">
       <button class="primary xl" onclick="go('estudo')">▶ Estudo guiado <small>${dueN ? dueN + " revisões vencidas + " : ""}novos balanceados</small></button>

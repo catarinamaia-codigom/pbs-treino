@@ -8,7 +8,7 @@ window.CONFIG = {
 
   // Data/hora da prova (Recife)
   PROVA: "2026-12-16T13:00:00-03:00",
-  HORAS_REVISAO_FINAL: 4,
+  HORAS_REVISAO_FINAL: 0,
   JANELA_INICIO: 8,
   JANELA_FIM: 23,
 
